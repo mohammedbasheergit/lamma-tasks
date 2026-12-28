@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>لَمّة — نظامك اليومي لتجميع المهام والوصايا</title>
+  <meta name="description" content="نظام يومي بسيط وسريع بالعربي لتجميع المهام ووصايا الناس بدون نسيان." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="لَمّة" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f4f7f6;
+      --card: #ffffff;
+      --card-border: #e5ecea;
+      --border: #d4e0dc;
+      --foreground: #12211e;
+      --muted-foreground: #566b66;
+      --placeholder: #839792;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #e7efed;
+      --secondary-foreground: #19312c;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0d1514;
+        --card: #14201e;
+        --card-border: #20312e;
+        --border: #29403c;
+        --foreground: #edf5f3;
+        --muted-foreground: #96aea8;
+        --placeholder: #6c857f;
+        --primary: #14b8a6;
+        --primary-foreground: #06211e;
+        --secondary: #1b2c29;
+        --secondary-foreground: #dcebe7;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #f87171;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: "Tajawal", "Cairo", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: transparent;
+      border: 0;
+      padding: 0;
+    }
+
+    svg { display: block; flex-shrink: 0; }
+
+    h1, h2, h3, p { margin: 0; }
+
+    /* Focus rings */
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 24%, transparent);
+    }
+
+    /* Animations */
+    .fade-in { animation: fadeIn 180ms ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-pulse { animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .check-btn { transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease; }
+    .check-btn:active { transform: scale(0.88); }
+    .pressable:active { transform: scale(0.97); }
+    .transition { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease; }
+    .transition-all { transition: all 150ms ease; }
+    .duration-300 { transition-duration: 300ms; }
+
+    /* Layout & Display */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .inline-flex { display: inline-flex; }
+    .flex { display: flex; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .top-0 { top: 0; }
+    .right-0 { right: 0; }
+    .bottom-0 { bottom: 0; }
+    .left-0 { left: 0; }
+    .right-3 { right: 0.75rem; }
+    .left-2\.5 { left: 0.625rem; }
+    .-top-1\.5 { top: -0.375rem; }
+    .-left-2\.5 { left: -0.625rem; }
+    .z-30 { z-index: 30; }
+
+    /* Sizing */
+    .w-full { width: 100%; }
+    .w-2 { width: 0.5rem; }
+    .w-6 { width: 1.5rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-11 { width: 2.75rem; }
+    .h-full { height: 100%; }
+    .h-2 { height: 0.5rem; }
+    .h-4 { height: 1rem; }
+    .h-6 { height: 1.5rem; }
+    .h-8 { height: 2rem; }
+    .h-9 { height: 2.25rem; }
+    .h-10 { height: 2.5rem; }
+    .h-11 { height: 2.75rem; }
+    .h-12 { height: 3rem; }
+    .h-\[18px\] { height: 18px; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[16px\] { min-width: 16px; }
+    .min-w-\[18px\] { min-width: 18px; }
+    .min-w-\[140px\] { min-width: 140px; }
+    .max-w-2xl { max-width: 42rem; }
+
+    /* Spacing */
+    .m-0 { margin: 0; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mr-auto { margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-2\.5 { margin-top: 0.625rem; }
+    .mt-8 { margin-top: 2rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-2\.5 { margin-bottom: 0.625rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mb-4 { margin-bottom: 1rem; }
+
+    .p-0 { padding: 0; }
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-8 { padding: 2rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-4 { padding-top: max(1rem, env(safe-area-inset-top)); }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-28 { padding-bottom: 7.25rem; }
+    .pb-\[max\(0\.5rem\,env\(safe-area-inset-bottom\)\)\] { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .pr-10 { padding-right: 2.5rem; }
+    .pl-10 { padding-left: 2.5rem; }
+
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+
+    .space-y-2 > :not(:first-child) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not(:first-child) { margin-top: 0.625rem; }
+    .space-y-3 > :not(:first-child) { margin-top: 0.75rem; }
+    .space-y-4 > :not(:first-child) { margin-top: 1rem; }
+
+    /* Typography */
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .leading-4 { line-height: 1rem; }
+    .leading-\[18px\] { line-height: 18px; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .break-words { overflow-wrap: break-word; word-break: break-word; }
+    .line-through { text-decoration: line-through; }
+
+    /* Borders & Radius */
+    .border { border: 1px solid var(--border); }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-t { border-top: 1px solid var(--card-border); }
+    .border-dashed { border-style: dashed; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Colors */
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .bg-\[var\(--success\)\] { background-color: var(--success); }
+    .bg-\[var\(--warning\)\] { background-color: var(--warning); }
+    .bg-\[var\(--error\)\] { background-color: var(--error); }
+    .bg-\[var\(--error\)\]\/10 { background-color: color-mix(in srgb, var(--error) 12%, transparent); }
+    .bg-black\/20 { background-color: rgba(0, 0, 0, 0.2); }
+
+    .text-\[var\(--background\)\] { color: var(--background); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .text-\[var\(--success\)\] { color: var(--success); }
+    .text-\[var\(--warning\)\] { color: var(--warning); }
+    .text-\[var\(--error\)\] { color: var(--error); }
+    .text-transparent { color: transparent; }
+
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .border-\[var\(--muted-foreground\)\] { border-color: var(--muted-foreground); }
+    .border-\[var\(--success\)\] { border-color: var(--success); }
+    .border-\[var\(--warning\)\] { border-color: var(--warning); }
+    .border-\[var\(--error\)\] { border-color: var(--error); }
+    .border-\[var\(--error\)\]\/40 { border-color: color-mix(in srgb, var(--error) 40%, transparent); }
+
+    .placeholder\:text-\[var\(--placeholder\)\]::placeholder { color: var(--placeholder); }
+
+    /* Interactions */
+    .cursor-pointer { cursor: pointer; }
+    .pointer-events-none { pointer-events: none; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .resize-none { resize: none; }
+    .antialiased { -webkit-font-smoothing: antialiased; }
+
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .hover\:underline:hover { text-decoration: underline; }
+    .hover\:bg-\[var\(--secondary\)\]:hover { background-color: var(--secondary); }
+    .hover\:bg-\[var\(--error\)\]\/10:hover { background-color: color-mix(in srgb, var(--error) 12%, transparent); }
+    .hover\:text-\[var\(--foreground\)\]:hover { color: var(--foreground); }
+    .hover\:text-\[var\(--error\)\]:hover { color: var(--error); }
+    .hover\:border-\[var\(--primary\)\]:hover { border-color: var(--primary); }
+
+    /* Responsive sm: (>= 640px) */
+    @media (min-width: 640px) {
+      .sm\:flex { display: flex; }
+      .sm\:inline { display: inline; }
+      .sm\:hidden { display: none; }
+      .sm\:flex-nowrap { flex-wrap: nowrap; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:p-3\.5 { padding: 0.875rem; }
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:pb-12 { padding-bottom: 3rem; }
+    }
+
+    /* Rock-solid Modal / Pop-up View */
+    #modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      z-index: 60;
+      background-color: rgba(0, 0, 0, 0.56);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    #modal-backdrop.is-open {
+      display: flex;
+      animation: backdropFade 150ms ease-out;
+    }
+
+    #modal-sheet {
+      display: block;
+      position: relative;
+      width: 100%;
+      max-width: 28rem;
+      max-height: 100%;
+      height: auto;
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36), 0 8px 20px rgba(0, 0, 0, 0.22);
+      animation: modalPop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--card-border);
+      background-color: var(--card);
+    }
+
+    #modal-body { padding: 16px; }
+    #modal-body > * + * { margin-top: 12px; }
+    #modal-close { flex-shrink: 0; }
+
+    #modal-body input,
+    #modal-body select,
+    #modal-body textarea {
+      min-width: 0;
+      max-width: 100%;
+      color-scheme: inherit;
+    }
+
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      width: calc(100% - 24px);
+      max-width: 24rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    #toast.is-open {
+      display: flex;
+      animation: toastIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 640px) {
+      #toast { bottom: 24px; }
+      #modal-sheet { max-width: 30rem; }
+      #modal-header { padding: 16px 20px; }
+      #modal-body { padding: 18px 20px 20px; }
+    }
+
+    @keyframes backdropFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalPop { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="app" class="max-w-2xl mx-auto px-3 sm:px-5 pt-4 pb-28 sm:pb-12">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg font-bold leading-tight text-[var(--foreground)] truncate">لَمّة</h1>
+            <p id="today-date" class="text-xs text-[var(--muted-foreground)] truncate"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-review" type="button" class="pressable inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 transition cursor-pointer" title="مراجعة سريعة">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+          <span>مراجعة</span>
+          <span id="review-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs leading-[18px] text-center tabular-nums">0</span>
+        </button>
+
+        <button id="btn-search-toggle" type="button" class="pressable w-9 h-9 rounded-xl bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--secondary)] transition cursor-pointer" aria-label="بحث" title="بحث">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </button>
+
+        <button id="btn-menu" type="button" class="pressable w-9 h-9 rounded-xl bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] flex items-center justify-center hover:bg-[var(--secondary)] transition cursor-pointer" aria-label="القائمة والإعدادات" title="القائمة والإعدادات">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="1" />
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="12" cy="19" r="1" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Search Bar -->
+    <div id="search-panel" class="hidden mb-3 fade-in">
+      <div class="relative flex items-center">
+        <svg class="absolute right-3 text-[var(--muted-foreground)] pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input id="search-input" type="search" placeholder="فتّش عن مهمة أو اسم زول أو ملاحظة..." class="w-full h-11 pr-10 pl-10 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+        <button id="btn-search-clear" type="button" class="hidden absolute left-2.5 w-6 h-6 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] flex items-center justify-center cursor-pointer" aria-label="مسح البحث">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sample Data Notice -->
+    <div id="sample-banner" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+      <span class="text-[var(--muted-foreground)]">دي أمثلة جاهزة للتجربة عشان تشوف الفكرة — تقدر تمسحها في أي وقت.</span>
+      <button id="btn-clear-samples" type="button" class="shrink-0 font-semibold text-[var(--primary)] hover:underline cursor-pointer">مسح الأمثلة</button>
+    </div>
+
+    <!-- Storage Warning -->
+    <div id="storage-warning" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--warning)] text-xs text-[var(--warning)]">
+      الحفظ التلقائي محدود في وضع العرض الحالي — تقدر تصدّر نسخة احتياطية من القائمة.
+    </div>
+
+    <!-- Quick Capture Composer Card -->
+    <section aria-label="إضافة مهمة سريعة" class="mb-4 rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3 sm:p-3.5">
+      <form id="quick-form" class="space-y-2.5">
+        <div class="flex items-center gap-2">
+          <input id="quick-title" type="text" autocomplete="off" placeholder="اكتب أي حاجة أو وصية هنا طوالي قبل ما تنساها..." class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+
+          <button id="btn-voice" type="button" class="hidden pressable w-11 h-11 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] flex items-center justify-center shrink-0 cursor-pointer" title="إملاء بالصوت" aria-label="إملاء بالصوت">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </button>
+
+          <button id="btn-add" type="submit" class="pressable h-11 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold shrink-0 cursor-pointer flex items-center gap-1.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" /><path d="M12 5v14" />
+            </svg>
+            <span class="hidden sm:inline">أضف</span>
+          </button>
+        </div>
+
+        <!-- Voice Listening Indicator -->
+        <div id="voice-status" class="hidden text-xs text-[var(--primary)] flex items-center gap-1.5 px-1">
+          <span class="inline-block w-2 h-2 rounded-full bg-[var(--error)] animate-pulse"></span>
+          <span>بسمعك... اتكلم بالعربي</span>
+        </div>
+
+        <!-- Compact Quick Chips Row -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <!-- Source -->
+          <div class="inline-flex items-center rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs" role="group" aria-label="مصدر المهمة">
+            <button type="button" data-qsource="self" class="qsource-btn px-2 py-1 rounded-md font-medium transition cursor-pointer">فكرة</button>
+            <button type="button" data-qsource="whatsapp" class="qsource-btn px-2 py-1 rounded-md font-medium transition cursor-pointer">واتساب/مكالمة</button>
+            <button type="button" data-qsource="person" class="qsource-btn px-2 py-1 rounded-md font-medium transition cursor-pointer">كلام مباشر</button>
+          </div>
+
+          <!-- Destination -->
+          <div class="inline-flex items-center rounded-lg bg-[var(--background)] border border-[var(--border)] p-0.5 text-xs" role="group" aria-label="المكان">
+            <button type="button" data-qbucket="today" class="qbucket-btn px-2 py-1 rounded-md font-medium transition cursor-pointer">اليوم</button>
+            <button type="button" data-qbucket="inbox" class="qbucket-btn px-2 py-1 rounded-md font-medium transition cursor-pointer">الصندوق</button>
+            <button type="button" data-qbucket="tomorrow" class="qbucket-btn px-2 py-1 rounded-md font-medium transition cursor-pointer">بكرة</button>
+          </div>
+
+          <!-- Urgent toggle -->
+          <button id="q-urgent" type="button" class="pressable px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-medium text-[var(--muted-foreground)] transition cursor-pointer">
+            مهم
+          </button>
+
+          <!-- More toggle (note / time) -->
+          <button id="q-more-toggle" type="button" class="pressable px-2 py-1 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+            + تفاصيل
+          </button>
+        </div>
+
+        <!-- Optional Person Row (auto-opens for whatsapp/person) -->
+        <div id="q-person-row" class="hidden fade-in flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <div class="relative flex-1 min-w-[140px]">
+            <input id="quick-person" type="text" list="people-suggestions" placeholder="اسم الزول الوصاك (مثلاً: أحمد، أمي...)" class="w-full h-9 px-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)]" />
+            <datalist id="people-suggestions"></datalist>
+          </div>
+          <input id="quick-time" type="time" aria-label="الوقت اختياري" class="h-9 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] tabular-nums" />
+        </div>
+
+        <!-- Optional Extra Details -->
+        <div id="q-more-row" class="hidden fade-in space-y-2">
+          <textarea id="quick-note" rows="2" placeholder="تفاصيل إضافية، رقم تليفون، أو نص رسالة الواتساب..." class="w-full p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)] resize-none"></textarea>
+        </div>
+      </form>
+    </section>
+
+    <!-- Desktop Tabs (hidden on narrow mobile, replaced by bottom nav) -->
+    <nav class="hidden sm:flex items-center gap-1.5 mb-4 p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)]" aria-label="الأقسام">
+      <button type="button" data-tab="today" class="tab-btn flex-1 h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <span>اليوم</span>
+        <span data-count="today" class="text-xs px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+      </button>
+      <button type="button" data-tab="inbox" class="tab-btn flex-1 h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <span>الصندوق</span>
+        <span data-count="inbox" class="text-xs px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+      </button>
+      <button type="button" data-tab="people" class="tab-btn flex-1 h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <span>وصايا الناس</span>
+        <span data-count="people" class="text-xs px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+      </button>
+      <button type="button" data-tab="done" class="tab-btn flex-1 h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <span>المنجز</span>
+        <span data-count="done" class="text-xs px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+      </button>
+    </nav>
+
+    <!-- Active View Container -->
+    <main id="view-container" class="space-y-3 min-w-0"></main>
+
+    <!-- Subtle Habit Reminder Footer -->
+    <footer class="mt-8 pt-4 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <span>القاعدة الذهبية: أي حاجة في راسك → ارميها هنا فوراً</span>
+      <button id="btn-guide" type="button" class="text-[var(--primary)] font-semibold hover:underline cursor-pointer">طريقة الاستخدام</button>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-[var(--card)] border-t border-[var(--border)] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]" aria-label="التنقل السفلي">
+    <div class="grid grid-cols-4 gap-1">
+      <button type="button" data-tab="today" class="mtab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-medium gap-0.5 transition cursor-pointer">
+        <span class="relative inline-flex">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <span data-mcount="today" class="hidden absolute -top-1.5 -left-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs leading-4 text-center tabular-nums">0</span>
+        </span>
+        <span>اليوم</span>
+      </button>
+
+      <button type="button" data-tab="inbox" class="mtab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-medium gap-0.5 transition cursor-pointer">
+        <span class="relative inline-flex">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+            <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+          </svg>
+          <span data-mcount="inbox" class="hidden absolute -top-1.5 -left-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--warning)] text-[var(--background)] text-xs leading-4 text-center tabular-nums">0</span>
+        </span>
+        <span>الصندوق</span>
+      </button>
+
+      <button type="button" data-tab="people" class="mtab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-medium gap-0.5 transition cursor-pointer">
+        <span class="relative inline-flex">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span data-mcount="people" class="hidden absolute -top-1.5 -left-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs leading-4 text-center tabular-nums">0</span>
+        </span>
+        <span>الوصايا</span>
+      </button>
+
+      <button type="button" data-tab="done" class="mtab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-medium gap-0.5 transition cursor-pointer">
+        <span class="relative inline-flex">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <path d="m9 11 3 3L22 4" />
+          </svg>
+        </span>
+        <span>المنجز</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite">
+    <span id="toast-msg" class="text-xs font-medium text-[var(--foreground)]"></span>
+    <button id="toast-action" type="button" class="hidden shrink-0 text-xs font-bold text-[var(--primary)] hover:underline cursor-pointer"></button>
+  </div>
+
+  <!-- Modal / Pop-up Dialog -->
+  <div id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-sheet">
+      <div id="modal-header">
+        <h2 id="modal-title" class="text-base font-bold text-[var(--foreground)] truncate min-w-0"></h2>
+        <button id="modal-close" type="button" class="pressable w-8 h-8 rounded-xl bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] flex items-center justify-center cursor-pointer" aria-label="إغلاق">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'lamma_tasks_v1';
+      const META_KEY = 'lamma_meta_v1';
+
+      // ---------- Safe Storage ----------
+      let storageOk = true;
+      const memoryStore = {};
+
+      function readStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          storageOk = false;
+          return memoryStore[key] || null;
+        }
+      }
+
+      function writeStorage(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          storageOk = false;
+          memoryStore[key] = val;
+        }
+      }
+
+      // ---------- Date Helpers ----------
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatArabicDate(dateObj) {
+        try {
+          return new Intl.DateTimeFormat('ar-EG', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+          }).format(dateObj);
+        } catch (e) {
+          return getTodayKey();
+        }
+      }
+
+      function formatTime12(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return '';
+        const [hStr, mStr] = hhmm.split(':');
+        let h = parseInt(hStr, 10);
+        if (isNaN(h)) return '';
+        const suffix = h >= 12 ? 'م' : 'ص';
+        h = h % 12 || 12;
+        return `${h}:${mStr} ${suffix}`;
+      }
+
+      function formatRelativeDay(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        const now = new Date();
+        const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startD = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((startToday - startD) / 86400000);
+        if (diffDays === 0) return 'اليوم';
+        if (diffDays === 1) return 'أمس';
+        return `قبل ${diffDays} أيام`;
+      }
+
+      // ---------- Escape HTML ----------
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid() {
+        return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // ---------- Sample Starter Tasks ----------
+      function buildSampleTasks() {
+        const now = Date.now();
+        return [
+          {
+            id: uid(),
+            title: 'أرسل ملف الحسابات لأحمد في الواتساب',
+            note: 'طلبو أمس بالليل عشان يراجعو قبل الاجتماع.',
+            bucket: 'today',
+            source: 'whatsapp',
+            person: 'أحمد',
+            priority: 'urgent',
+            top3: true,
+            dueTime: '14:00',
+            done: false,
+            createdAt: now - 3600000 * 6,
+            doneAt: null,
+            isSample: true
+          },
+          {
+            id: uid(),
+            title: 'أشتري دوا الضغط وأودّيهو البيت',
+            note: 'الوالدة وصتني بيه في المكالمة.',
+            bucket: 'today',
+            source: 'person',
+            person: 'أمي',
+            priority: 'urgent',
+            top3: true,
+            dueTime: '18:00',
+            done: false,
+            createdAt: now - 3600000 * 3,
+            doneAt: null,
+            isSample: true
+          },
+          {
+            id: uid(),
+            title: 'أرتّب قائمة مصاريف الشهر ده',
+            note: '',
+            bucket: 'inbox',
+            source: 'self',
+            person: '',
+            priority: 'normal',
+            top3: false,
+            dueTime: '',
+            done: false,
+            createdAt: now - 3600000 * 2,
+            doneAt: null,
+            isSample: true
+          },
+          {
+            id: uid(),
+            title: 'أتصل بي خالد بخصوص صيانة المكيف',
+            note: 'قالي اتصل بيه بعد العصر.',
+            bucket: 'inbox',
+            source: 'whatsapp',
+            person: 'خالد',
+            priority: 'normal',
+            top3: false,
+            dueTime: '',
+            done: false,
+            createdAt: now - 3600000,
+            doneAt: null,
+            isSample: true
+          }
+        ];
+      }
+
+      // ---------- State ----------
+      let state = {
+        tasks: [],
+        tab: 'today',
+        search: '',
+        quickSource: 'self',
+        quickBucket: 'today',
+        quickUrgent: false,
+        peopleFilter: 'all',
+        showTomorrow: true,
+        reviewQueue: [],
+        reviewIndex: 0
+      };
+
+      function loadState() {
+        const raw = readStorage(STORAGE_KEY);
+        const rawMeta = readStorage(META_KEY);
+        const todayKey = getTodayKey();
+        let meta = { initialized: false, lastDate: todayKey };
+
+        if (rawMeta) {
+          try { meta = Object.assign(meta, JSON.parse(rawMeta)); } catch (e) {}
+        }
+
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.tasks = parsed;
+            }
+          } catch (e) {
+            state.tasks = [];
+          }
+        } else if (!meta.initialized) {
+          state.tasks = buildSampleTasks();
+          meta.initialized = true;
+          saveState();
+        }
+
+        // Auto-rollover tomorrow tasks when a new day starts
+        if (meta.lastDate && meta.lastDate !== todayKey) {
+          let moved = 0;
+          state.tasks.forEach(t => {
+            if (!t.done && t.bucket === 'tomorrow') {
+              t.bucket = 'today';
+              moved++;
+            }
+          });
+          meta.lastDate = todayKey;
+          if (moved > 0) {
+            saveState();
+            setTimeout(() => showToast(`صباح الخير! رحّلنا ليك ${moved} مهام من بكرة لليوم.`), 400);
+          }
+        }
+
+        writeStorage(META_KEY, JSON.stringify({ initialized: true, lastDate: todayKey }));
+
+        if (!storageOk) {
+          document.getElementById('storage-warning').classList.remove('hidden');
+        }
+      }
+
+      function saveState() {
+        writeStorage(STORAGE_KEY, JSON.stringify(state.tasks));
+      }
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      let toastCallback = null;
+
+      function showToast(message, actionLabel, onAction) {
+        const el = document.getElementById('toast');
+        const msg = document.getElementById('toast-msg');
+        const btn = document.getElementById('toast-action');
+
+        msg.textContent = message;
+        if (actionLabel && typeof onAction === 'function') {
+          btn.textContent = actionLabel;
+          btn.classList.remove('hidden');
+          toastCallback = onAction;
+        } else {
+          btn.classList.add('hidden');
+          toastCallback = null;
+        }
+
+        el.classList.add('is-open');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('is-open');
+        }, actionLabel ? 4200 : 2800);
+      }
+
+      document.getElementById('toast-action').addEventListener('click', () => {
+        const cb = toastCallback;
+        document.getElementById('toast').classList.remove('is-open');
+        toastCallback = null;
+        if (cb) cb();
+      });
+
+      // ---------- Copy to Clipboard ----------
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successMsg || 'تم النسخ');
+          }).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'تم النسخ');
+        } catch (e) {
+          showToast('ما قدرنا ننسخ تلقائي، جرب من نافذة التصدير.');
+        }
+      }
+
+      // ---------- Modal ----------
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalSheet = document.getElementById('modal-sheet');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+
+      function openModal(title, htmlContent) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = htmlContent;
+        modalSheet.scrollTop = 0;
+        modalBackdrop.scrollTop = 0;
+        modalBackdrop.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('is-open');
+        modalBody.innerHTML = '';
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+
+      // ---------- Icons ----------
+      const ICONS = {
+        whatsapp: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+        person: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        self: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
+        clock: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        starOutline: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        sun: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>',
+        copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+        trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>'
+      };
+
+      function sourceLabel(src) {
+        if (src === 'whatsapp') return 'واتساب / مكالمة';
+        if (src === 'person') return 'كلام مباشر';
+        return 'فكرة';
+      }
+
+      // ---------- Filtering ----------
+      function matchesSearch(task) {
+        const q = state.search.trim().toLowerCase();
+        if (!q) return true;
+        return (
+          (task.title || '').toLowerCase().includes(q) ||
+          (task.note || '').toLowerCase().includes(q) ||
+          (task.person || '').toLowerCase().includes(q)
+        );
+      }
+
+      function sortTasks(list) {
+        return list.slice().sort((a, b) => {
+          if (a.top3 !== b.top3) return a.top3 ? -1 : 1;
+          if (a.priority !== b.priority) return a.priority === 'urgent' ? -1 : 1;
+          if (a.dueTime && b.dueTime) return a.dueTime.localeCompare(b.dueTime);
+          if (a.dueTime && !b.dueTime) return -1;
+          if (!a.dueTime && b.dueTime) return 1;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      }
+
+      function getPeopleSuggestions() {
+        const set = new Set();
+        state.tasks.forEach(t => {
+          if (t.person && t.person.trim()) set.add(t.person.trim());
+        });
+        return Array.from(set);
+      }
+
+      // ---------- Task Mutations ----------
+      function addTask({ title, note, source, bucket, person, priority, dueTime }) {
+        const cleanTitle = (title || '').trim();
+        if (!cleanTitle) return;
+
+        const task = {
+          id: uid(),
+          title: cleanTitle,
+          note: (note || '').trim(),
+          bucket: bucket || 'today',
+          source: source || 'self',
+          person: (person || '').trim(),
+          priority: priority === 'urgent' ? 'urgent' : 'normal',
+          top3: false,
+          dueTime: dueTime || '',
+          done: false,
+          createdAt: Date.now(),
+          doneAt: null,
+          isSample: false
+        };
+
+        state.tasks.unshift(task);
+        saveState();
+        render();
+
+        const destLabel = task.bucket === 'inbox' ? 'الصندوق' : (task.bucket === 'tomorrow' ? 'بكرة' : 'اليوم');
+        showToast(`انحفظت في "${destLabel}" ✓`);
+      }
+
+      function toggleDone(id) {
+        const task = state.tasks.find(t => t.id === id);
+        if (!task) return;
+        const wasDone = task.done;
+        task.done = !wasDone;
+        task.doneAt = task.done ? Date.now() : null;
+        if (task.done) task.top3 = false;
+        saveState();
+        render();
+
+        if (task.done) {
+          showToast('عاش! تم إنجاز المهمة', 'تراجع', () => {
+            task.done = false;
+            task.doneAt = null;
+            saveState();
+            render();
+          });
+        } else {
+          showToast('رجّعنا المهمة للقائمة');
+        }
+      }
+
+      function moveTaskBucket(id, bucket) {
+        const task = state.tasks.find(t => t.id === id);
+        if (!task) return;
+        task.bucket = bucket;
+        task.done = false;
+        task.doneAt = null;
+        if (bucket !== 'today') task.top3 = false;
+        saveState();
+        render();
+        const label = bucket === 'today' ? 'اليوم' : (bucket === 'tomorrow' ? 'بكرة' : 'الصندوق');
+        showToast(`اتنقلت لـ "${label}"`);
+      }
+
+      function toggleTop3(id) {
+        const task = state.tasks.find(t => t.id === id);
+        if (!task) return;
+        if (!task.top3) {
+          const currentTop = state.tasks.filter(t => !t.done && t.bucket === 'today' && t.top3).length;
+          if (currentTop >= 3) {
+            showToast('أهم 3 حاجات مكتملة — شيل وحدة الأول عشان تركز.');
+            return;
+          }
+          task.bucket = 'today';
+          task.top3 = true;
+        } else {
+          task.top3 = false;
+        }
+        saveState();
+        render();
+      }
+
+      function deleteTask(id) {
+        const idx = state.tasks.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        const [removed] = state.tasks.splice(idx, 1);
+        saveState();
+        render();
+        showToast('اتمسحت المهمة', 'تراجع', () => {
+          state.tasks.splice(Math.min(idx, state.tasks.length), 0, removed);
+          saveState();
+          render();
+        });
+      }
+
+      // ---------- Render Task Card ----------
+      function renderTaskCard(task, options = {}) {
+        const { showTriage = false, compactSource = false } = options;
+        const isUrgent = task.priority === 'urgent' && !task.done;
+        const isTodayTop = task.top3 && !task.done;
+
+        const checkClasses = task.done
+          ? 'bg-[var(--success)] border-[var(--success)] text-[var(--background)]'
+          : (isUrgent
+            ? 'border-[var(--error)] text-transparent hover:bg-[var(--error)]/10'
+            : 'border-[var(--muted-foreground)] text-transparent hover:border-[var(--primary)]');
+
+        const metaParts = [];
+
+        if (task.person && !compactSource) {
+          const icon = task.source === 'whatsapp' ? ICONS.whatsapp : ICONS.person;
+          metaParts.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium">${icon}<span>${escapeHtml(task.person)}</span></span>`);
+        } else if (task.source !== 'self' && !compactSource) {
+          const icon = task.source === 'whatsapp' ? ICONS.whatsapp : ICONS.person;
+          metaParts.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--muted-foreground)]">${icon}<span>${sourceLabel(task.source)}</span></span>`);
+        }
+
+        if (isUrgent) {
+          metaParts.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-md border border-[var(--error)]/40 text-[var(--error)] font-semibold">مهم</span>`);
+        }
+
+        if (task.dueTime && !task.done) {
+          metaParts.push(`<span class="inline-flex items-center gap-1 text-[var(--muted-foreground)] tabular-nums">${ICONS.clock}<span>${escapeHtml(formatTime12(task.dueTime))}</span></span>`);
+        }
+
+        if (task.done && task.doneAt) {
+          metaParts.push(`<span class="text-[var(--muted-foreground)]">اتعملت ${formatRelativeDay(task.doneAt)}</span>`);
+        } else if (!task.done && task.bucket === 'inbox') {
+          metaParts.push(`<span class="text-[var(--muted-foreground)]">${formatRelativeDay(task.createdAt)}</span>`);
+        }
+
+        const triageRow = showTriage && !task.done ? `
+          <div class="mt-2.5 pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center gap-1.5">
+            <button type="button" data-action="move-today" data-id="${task.id}" class="pressable inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+              ${ICONS.sun}<span>أعملو اليوم</span>
+            </button>
+            <button type="button" data-action="move-tomorrow" data-id="${task.id}" class="pressable h-8 px-2.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium cursor-pointer">
+              بكرة
+            </button>
+            <button type="button" data-action="edit" data-id="${task.id}" class="pressable h-8 px-2.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs font-medium cursor-pointer">
+              تعديل
+            </button>
+            <button type="button" data-action="delete" data-id="${task.id}" class="pressable mr-auto h-8 px-2 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--error)] text-xs cursor-pointer" title="حذف" aria-label="حذف">
+              ${ICONS.trash}
+            </button>
+          </div>
+        ` : '';
+
+        return `
+          <article class="rounded-2xl bg-[var(--card)] border ${isTodayTop ? 'border-[var(--primary)]' : 'border-[var(--border)]'} p-3 sm:p-3.5 transition fade-in">
+            <div class="flex items-start gap-3">
+              <button type="button" data-action="toggle-done" data-id="${task.id}" class="check-btn mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer ${checkClasses}" aria-label="${task.done ? 'إرجاع المهمة' : 'إتمام المهمة'}">
+                ${ICONS.check}
+              </button>
+
+              <div class="flex-1 min-w-0 cursor-pointer" data-action="edit" data-id="${task.id}">
+                <p class="text-sm font-medium leading-relaxed break-words ${task.done ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${escapeHtml(task.title)}</p>
+                ${task.note ? `<p class="mt-0.5 text-xs text-[var(--muted-foreground)] leading-relaxed break-words">${escapeHtml(task.note)}</p>` : ''}
+                ${metaParts.length ? `<div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">${metaParts.join('')}</div>` : ''}
+              </div>
+
+              ${!task.done && !showTriage ? `
+                <button type="button" data-action="toggle-top3" data-id="${task.id}" class="pressable mt-0.5 w-8 h-8 rounded-xl flex items-center justify-center shrink-0 cursor-pointer ${isTodayTop ? 'text-[var(--warning)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}" title="${isTodayTop ? 'إزالة من أهم 3' : 'تثبيت في أهم 3 اليوم'}" aria-label="أهم 3 اليوم">
+                  ${isTodayTop ? ICONS.star : ICONS.starOutline}
+                </button>
+              ` : ''}
+
+              ${task.done ? `
+                <button type="button" data-action="delete" data-id="${task.id}" class="pressable mt-0.5 w-8 h-8 rounded-xl flex items-center justify-center text-[var(--muted-foreground)] hover:text-[var(--error)] shrink-0 cursor-pointer" title="حذف نهائي" aria-label="حذف نهائي">
+                  ${ICONS.trash}
+                </button>
+              ` : ''}
+            </div>
+            ${triageRow}
+          </article>
+        `;
+      }
+
+      // ---------- Render Views ----------
+      function renderTodayView(container) {
+        const allToday = state.tasks.filter(t => t.bucket === 'today' && !t.done && matchesSearch(t));
+        const doneToday = state.tasks.filter(t => t.done && t.doneAt && formatRelativeDay(t.doneAt) === 'اليوم');
+        const inboxCount = state.tasks.filter(t => t.bucket === 'inbox' && !t.done).length;
+        const tomorrowTasks = sortTasks(state.tasks.filter(t => t.bucket === 'tomorrow' && !t.done && matchesSearch(t)));
+
+        const top3 = sortTasks(allToday.filter(t => t.top3));
+        const rest = sortTasks(allToday.filter(t => !t.top3));
+
+        const totalToday = allToday.length + doneToday.length;
+        const pct = totalToday > 0 ? Math.round((doneToday.length / totalToday) * 100) : 0;
+
+        let html = '';
+
+        // Daily Progress Summary
+        html += `
+          <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="text-xs font-semibold text-[var(--foreground)]">تقدمك اليوم</div>
+              <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
+                خلصت <strong class="text-[var(--foreground)]">${doneToday.length}</strong> من <strong class="text-[var(--foreground)]">${totalToday}</strong> (${pct}%)
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between gap-2 text-xs">
+              <span class="text-[var(--muted-foreground)]">
+                ${allToday.length === 0 ? 'يومك فاضي ورايق!' : `باقي ليك ${allToday.length} ${allToday.length === 1 ? 'مهمة' : 'مهام'} لليوم`}
+              </span>
+              ${allToday.length > 0 ? `
+                <button type="button" data-action="copy-today" class="inline-flex items-center gap-1 font-semibold text-[var(--primary)] hover:underline cursor-pointer">
+                  ${ICONS.copy}<span>نسخ للواتساب</span>
+                </button>
+              ` : ''}
+            </div>
+          </section>
+        `;
+
+        // Nudge if Inbox has unsorted items
+        if (inboxCount > 0 && !state.search.trim()) {
+          html += `
+            <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <div class="text-xs text-[var(--foreground)] min-w-0">
+                عندك <strong class="tabular-nums text-[var(--warning)]">${inboxCount}</strong> حاجات في <strong>الصندوق</strong> لسه ما فرزتها.
+              </div>
+              <button type="button" data-action="goto-inbox" class="shrink-0 h-8 px-3 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+                افرزها
+              </button>
+            </div>
+          `;
+        }
+
+        // Top 3 Section
+        if (top3.length > 0) {
+          html += `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <h2 class="text-xs font-bold text-[var(--muted-foreground)] flex items-center gap-1.5">
+                  <span class="text-[var(--warning)]">${ICONS.star}</span>
+                  <span>أهم حاجات اليوم (${top3.length}/3)</span>
+                </h2>
+              </div>
+              <div class="space-y-2">
+                ${top3.map(t => renderTaskCard(t)).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Rest of Today
+        if (rest.length > 0) {
+          html += `
+            <div class="space-y-2">
+              <div class="px-1">
+                <h2 class="text-xs font-bold text-[var(--muted-foreground)]">باقي مهام اليوم (${rest.length})</h2>
+              </div>
+              <div class="space-y-2">
+                ${rest.map(t => renderTaskCard(t)).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // Empty State for Today
+        if (allToday.length === 0) {
+          html += `
+            <div class="rounded-2xl bg-[var(--card)] border border-dashed border-[var(--border)] p-8 text-center">
+              <p class="text-sm font-semibold text-[var(--foreground)] mb-1">
+                ${state.search.trim() ? 'ما لقينا نتائج مطابقة في اليوم' : 'ما عندك مهام فاضلة لليوم 🎉'}
+              </p>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                ${state.search.trim() ? 'جرب تفتش في تبويب الصندوق أو تمسح البحث.' : 'لو خطرت في بالك أي حاجة أو وصاك زول، اكتبها فوق طوالي.'}
+              </p>
+            </div>
+          `;
+        }
+
+        // Tomorrow Collapsible
+        if (tomorrowTasks.length > 0) {
+          html += `
+            <div class="pt-2 space-y-2">
+              <button type="button" data-action="toggle-tomorrow" class="w-full flex items-center justify-between px-2 py-1 text-xs font-bold text-[var(--muted-foreground)] cursor-pointer">
+                <span>بكرة (${tomorrowTasks.length}) — بتتنقل تلقائي الصباح</span>
+                <span>${state.showTomorrow ? 'إخفاء' : 'عرض'}</span>
+              </button>
+              ${state.showTomorrow ? `<div class="space-y-2">${tomorrowTasks.map(t => renderTaskCard(t, { showTriage: true })).join('')}</div>` : ''}
+            </div>
+          `;
+        }
+
+        container.innerHTML = html;
+      }
+
+      function renderInboxView(container) {
+        const items = sortTasks(state.tasks.filter(t => t.bucket === 'inbox' && !t.done && matchesSearch(t)));
+
+        let html = `
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold text-[var(--foreground)]">صندوق الوارد</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">أي حاجة ترميها بسرعة بتجي هنا، عشان ما تنساها وتفرزها بهدوء.</p>
+            </div>
+            ${items.length > 0 ? `
+              <button type="button" data-action="start-review" class="pressable shrink-0 h-9 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                فرز سريع
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        if (items.length === 0) {
+          html += `
+            <div class="rounded-2xl bg-[var(--card)] border border-dashed border-[var(--border)] p-8 text-center">
+              <p class="text-sm font-semibold text-[var(--foreground)] mb-1">الصندوق نضيف تماماً ✨</p>
+              <p class="text-xs text-[var(--muted-foreground)]">ممتاز! مافي حاجات معلّقة منتظرة قرارك.</p>
+            </div>
+          `;
+        } else {
+          html += `<div class="space-y-2">${items.map(t => renderTaskCard(t, { showTriage: true })).join('')}</div>`;
+        }
+
+        container.innerHTML = html;
+      }
+
+      function renderPeopleView(container) {
+        const allRequests = state.tasks.filter(t => !t.done && (t.source === 'whatsapp' || t.source === 'person' || (t.person && t.person.trim())) && matchesSearch(t));
+
+        const filterPills = `
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" data-pfilter="all" class="pfilter-btn shrink-0 h-8 px-3 rounded-full text-xs font-semibold border transition cursor-pointer ${state.peopleFilter === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)]'}">الكل (${allRequests.length})</button>
+            <button type="button" data-pfilter="whatsapp" class="pfilter-btn shrink-0 h-8 px-3 rounded-full text-xs font-semibold border transition cursor-pointer ${state.peopleFilter === 'whatsapp' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)]'}">واتساب / مكالمة</button>
+            <button type="button" data-pfilter="person" class="pfilter-btn shrink-0 h-8 px-3 rounded-full text-xs font-semibold border transition cursor-pointer ${state.peopleFilter === 'person' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)]'}">كلام مباشر</button>
+          </div>
+        `;
+
+        const filtered = state.peopleFilter === 'all'
+          ? allRequests
+          : allRequests.filter(t => t.source === state.peopleFilter);
+
+        let html = `
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5">
+            <h2 class="text-sm font-bold text-[var(--foreground)]">وصايا وطلبات الناس</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5 mb-2.5">مجمّعة حسب الشخص عشان لو زول اتصل بيك تعرف طوالي كان موصيك بشنو.</p>
+            ${filterPills}
+          </div>
+        `;
+
+        if (filtered.length === 0) {
+          html += `
+            <div class="rounded-2xl bg-[var(--card)] border border-dashed border-[var(--border)] p-8 text-center">
+              <p class="text-sm font-semibold text-[var(--foreground)] mb-1">مافي وصايا معلّقة</p>
+              <p class="text-xs text-[var(--muted-foreground)]">لما زول يوصيك بحاجة، اختار "واتساب/مكالمة" أو "كلام مباشر" واكتب اسمو.</p>
+            </div>
+          `;
+        } else {
+          // Group by person name
+          const groups = {};
+          filtered.forEach(t => {
+            const key = (t.person && t.person.trim()) ? t.person.trim() : 'بدون اسم';
+            if (!groups[key]) groups[key] = [];
+            groups[key].push(t);
+          });
+
+          const keys = Object.keys(groups).sort((a, b) => {
+            if (a === 'بدون اسم') return 1;
+            if (b === 'بدون اسم') return -1;
+            return a.localeCompare(b, 'ar');
+          });
+
+          keys.forEach(name => {
+            const list = sortTasks(groups[name]);
+            html += `
+              <section class="space-y-2 pt-1">
+                <div class="flex items-center justify-between px-1">
+                  <h3 class="text-xs font-bold text-[var(--foreground)] flex items-center gap-1.5">
+                    <span class="w-6 h-6 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center text-xs">${escapeHtml(name.charAt(0))}</span>
+                    <span>${escapeHtml(name)}</span>
+                    <span class="text-[var(--muted-foreground)] font-normal tabular-nums">(${list.length})</span>
+                  </h3>
+                  <button type="button" data-action="copy-person" data-person="${escapeHtml(name)}" class="text-xs text-[var(--primary)] font-semibold hover:underline cursor-pointer">
+                    نسخ للرد
+                  </button>
+                </div>
+                <div class="space-y-2">
+                  ${list.map(t => renderTaskCard(t, { compactSource: true })).join('')}
+                </div>
+              </section>
+            `;
+          });
+        }
+
+        container.innerHTML = html;
+      }
+
+      function renderDoneView(container) {
+        const doneList = state.tasks
+          .filter(t => t.done && matchesSearch(t))
+          .sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+
+        let html = `
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-[var(--foreground)]">المنجز (${doneList.length})</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">كل الحاجات اللي خلصتها — تقدر ترجّع أي واحدة بضغطة.</p>
+            </div>
+            ${doneList.length > 0 ? `
+              <button type="button" data-action="clear-done" class="shrink-0 h-8 px-3 rounded-lg border border-[var(--border)] text-xs font-semibold text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer">
+                مسح السجل
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        if (doneList.length === 0) {
+          html += `
+            <div class="rounded-2xl bg-[var(--card)] border border-dashed border-[var(--border)] p-8 text-center">
+              <p class="text-sm font-semibold text-[var(--foreground)] mb-1">لسه ما في مهام منجزة</p>
+              <p class="text-xs text-[var(--muted-foreground)]">أول ما تخلص مهمة وتعلّم عليها صح، بتظهر ليك هنا.</p>
+            </div>
+          `;
+        } else {
+          html += `<div class="space-y-2">${doneList.map(t => renderTaskCard(t)).join('')}</div>`;
+        }
+
+        container.innerHTML = html;
+      }
+
+      // ---------- Main Render ----------
+      function render() {
+        document.getElementById('today-date').textContent = formatArabicDate(new Date());
+
+        // Counts
+        const todayCount = state.tasks.filter(t => !t.done && t.bucket === 'today').length;
+        const inboxCount = state.tasks.filter(t => !t.done && t.bucket === 'inbox').length;
+        const peopleCount = state.tasks.filter(t => !t.done && (t.source === 'whatsapp' || t.source === 'person' || (t.person && t.person.trim()))).length;
+        const doneCount = state.tasks.filter(t => t.done).length;
+
+        const counts = { today: todayCount, inbox: inboxCount, people: peopleCount, done: doneCount };
+
+        document.querySelectorAll('[data-count]').forEach(el => {
+          const k = el.getAttribute('data-count');
+          el.textContent = counts[k] || 0;
+        });
+
+        document.querySelectorAll('[data-mcount]').forEach(el => {
+          const k = el.getAttribute('data-mcount');
+          const val = counts[k] || 0;
+          el.textContent = val;
+          el.classList.toggle('hidden', val === 0);
+        });
+
+        // Review badge
+        const reviewBadge = document.getElementById('review-badge');
+        if (inboxCount > 0) {
+          reviewBadge.textContent = inboxCount;
+          reviewBadge.classList.remove('hidden');
+        } else {
+          reviewBadge.classList.add('hidden');
+        }
+
+        // Sample banner
+        const hasSamples = state.tasks.some(t => t.isSample);
+        document.getElementById('sample-banner').classList.toggle('hidden', !hasSamples);
+
+        // Active desktop tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === state.tab;
+          btn.className = 'tab-btn flex-1 h-10 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ' +
+            (active
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]');
+          const pill = btn.querySelector('[data-count]');
+          if (pill) {
+            pill.className = 'text-xs px-1.5 py-0.5 rounded-full tabular-nums ' +
+              (active ? 'bg-black/20 text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]');
+          }
+        });
+
+        // Active mobile tabs
+        document.querySelectorAll('.mtab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === state.tab;
+          btn.className = 'mtab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-semibold gap-0.5 transition cursor-pointer ' +
+            (active ? 'text-[var(--primary)] bg-[var(--secondary)]' : 'text-[var(--muted-foreground)]');
+        });
+
+        // Quick composer pills
+        document.querySelectorAll('.qsource-btn').forEach(btn => {
+          const active = btn.getAttribute('data-qsource') === state.quickSource;
+          btn.className = 'qsource-btn px-2 py-1 rounded-md font-medium transition cursor-pointer ' +
+            (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+        });
+        document.querySelectorAll('.qbucket-btn').forEach(btn => {
+          const active = btn.getAttribute('data-qbucket') === state.quickBucket;
+          btn.className = 'qbucket-btn px-2 py-1 rounded-md font-medium transition cursor-pointer ' +
+            (active ? 'bg-[var(--secondary)] text-[var(--foreground)] font-semibold border border-[var(--border)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+        });
+        const qUrgentBtn = document.getElementById('q-urgent');
+        qUrgentBtn.className = 'pressable px-2.5 py-1 rounded-lg border text-xs font-semibold transition cursor-pointer ' +
+          (state.quickUrgent
+            ? 'border-[var(--error)] text-[var(--error)] bg-[var(--error)]/10'
+            : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]');
+
+        // People suggestions datalist
+        const dl = document.getElementById('people-suggestions');
+        dl.innerHTML = getPeopleSuggestions().map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+
+        // Render active view
+        const container = document.getElementById('view-container');
+        if (state.tab === 'today') renderTodayView(container);
+        else if (state.tab === 'inbox') renderInboxView(container);
+        else if (state.tab === 'people') renderPeopleView(container);
+        else if (state.tab === 'done') renderDoneView(container);
+      }
+
+      // ---------- Edit Task Modal ----------
+      function openEditModal(id) {
+        const task = state.tasks.find(t => t.id === id);
+        if (!task) return;
+
+        openModal('تعديل المهمة', `
+          <form id="edit-form" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">المهمة / الوصية</label>
+              <input id="e-title" type="text" required value="${escapeHtml(task.title)}" class="w-full h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">تفاصيل أو ملاحظات</label>
+              <textarea id="e-note" rows="3" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] resize-none">${escapeHtml(task.note)}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="min-w-0">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">المكان</label>
+                <select id="e-bucket" class="w-full min-w-0 h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="today" ${task.bucket === 'today' ? 'selected' : ''}>اليوم</option>
+                  <option value="inbox" ${task.bucket === 'inbox' ? 'selected' : ''}>الصندوق</option>
+                  <option value="tomorrow" ${task.bucket === 'tomorrow' ? 'selected' : ''}>بكرة</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">الأولوية</label>
+                <select id="e-priority" class="w-full min-w-0 h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="normal" ${task.priority === 'normal' ? 'selected' : ''}>عادي</option>
+                  <option value="urgent" ${task.priority === 'urgent' ? 'selected' : ''}>مهم / عاجل</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="min-w-0">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">المصدر</label>
+                <select id="e-source" class="w-full min-w-0 h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+                  <option value="self" ${task.source === 'self' ? 'selected' : ''}>فكرة / لنفسي</option>
+                  <option value="whatsapp" ${task.source === 'whatsapp' ? 'selected' : ''}>واتساب / مكالمة</option>
+                  <option value="person" ${task.source === 'person' ? 'selected' : ''}>كلام مباشر</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">الوقت (اختياري)</label>
+                <input id="e-time" type="time" value="${escapeHtml(task.dueTime || '')}" class="w-full min-w-0 h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] tabular-nums" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">اسم الزول الوصاك (اختياري)</label>
+              <input id="e-person" type="text" list="people-suggestions" value="${escapeHtml(task.person || '')}" placeholder="مثلاً: أحمد، أمي، المدير..." class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]" />
+            </div>
+
+            <div class="pt-2 flex items-center gap-2">
+              <button type="submit" class="pressable flex-1 h-11 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold cursor-pointer">حفظ التعديلات</button>
+              <button id="e-delete" type="button" class="pressable h-11 px-4 rounded-xl border border-[var(--border)] text-[var(--error)] text-xs font-semibold cursor-pointer">حذف</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('edit-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const newTitle = document.getElementById('e-title').value.trim();
+          if (!newTitle) return;
+          task.title = newTitle;
+          task.note = document.getElementById('e-note').value.trim();
+          task.bucket = document.getElementById('e-bucket').value;
+          task.priority = document.getElementById('e-priority').value;
+          task.source = document.getElementById('e-source').value;
+          task.dueTime = document.getElementById('e-time').value;
+          task.person = document.getElementById('e-person').value.trim();
+          task.isSample = false;
+          if (task.bucket !== 'today') task.top3 = false;
+          saveState();
+          closeModal();
+          render();
+          showToast('تم تحديث المهمة ✓');
+        });
+
+        document.getElementById('e-delete').addEventListener('click', () => {
+          closeModal();
+          deleteTask(task.id);
+        });
+      }
+
+      // ---------- Quick Daily Review Wizard ----------
+      function openReviewModal() {
+        const inboxItems = state.tasks.filter(t => !t.done && t.bucket === 'inbox');
+        const todayUrgentCount = state.tasks.filter(t => !t.done && t.bucket === 'today').length;
+
+        if (inboxItems.length === 0) {
+          openModal('مراجعة اليوم', `
+            <div class="text-center py-6 space-y-3">
+              <p class="text-sm font-bold text-[var(--foreground)]">صندوقك فاضي وكل حاجة مرتبة ✨</p>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                عندك <strong class="text-[var(--foreground)] tabular-nums">${todayUrgentCount}</strong> ${todayUrgentCount === 1 ? 'مهمة' : 'مهام'} في قائمة اليوم.
+                لو خلصت حاجة علّم عليها صح، وأي حاجة ما لحقتها تقدر ترحّلها لبكرة بهدوء.
+              </p>
+              ${todayUrgentCount > 0 ? `
+                <button id="rev-roll-all" type="button" class="pressable h-10 px-4 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+                  رحّل المتبقي من اليوم لبكرة
+                </button>
+              ` : ''}
+            </div>
+          `);
+          const rollBtn = document.getElementById('rev-roll-all');
+          if (rollBtn) {
+            rollBtn.addEventListener('click', () => {
+              state.tasks.forEach(t => {
+                if (!t.done && t.bucket === 'today') {
+                  t.bucket = 'tomorrow';
+                  t.top3 = false;
+                }
+              });
+              saveState();
+              closeModal();
+              render();
+              showToast('رحّلنا المهام المتبقية لبكرة ✓');
+            });
+          }
+          return;
+        }
+
+        state.reviewQueue = inboxItems.map(t => t.id);
+        state.reviewIndex = 0;
+        renderReviewStep();
+      }
+
+      function renderReviewStep() {
+        if (state.reviewIndex >= state.reviewQueue.length) {
+          saveState();
+          render();
+          openModal('خلصت المراجعة!', `
+            <div class="text-center py-6 space-y-3">
+              <p class="text-sm font-bold text-[var(--foreground)]">ممتاز! فرزت كل الصندوق</p>
+              <p class="text-xs text-[var(--muted-foreground)]">هسي راسك مرتاح وعارف بالضبط مفروض تعمل شنو.</p>
+              <button id="rev-done-btn" type="button" class="pressable h-10 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold cursor-pointer">تمام، افتح اليوم</button>
+            </div>
+          `);
+          document.getElementById('rev-done-btn').addEventListener('click', () => {
+            state.tab = 'today';
+            closeModal();
+            render();
+          });
+          return;
+        }
+
+        const id = state.reviewQueue[state.reviewIndex];
+        const task = state.tasks.find(t => t.id === id);
+        if (!task || task.done) {
+          state.reviewIndex++;
+          renderReviewStep();
+          return;
+        }
+
+        const stepNum = state.reviewIndex + 1;
+        const total = state.reviewQueue.length;
+
+        openModal(`فرز الصندوق (${stepNum} من ${total})`, `
+          <div class="space-y-4">
+            <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4">
+              <div class="flex flex-wrap items-center gap-1.5 mb-2 text-xs">
+                <span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">${sourceLabel(task.source)}</span>
+                ${task.person ? `<span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--foreground)] font-medium">${escapeHtml(task.person)}</span>` : ''}
+                <span class="text-[var(--muted-foreground)] mr-auto">${formatRelativeDay(task.createdAt)}</span>
+              </div>
+              <p class="text-sm font-bold text-[var(--foreground)] leading-relaxed">${escapeHtml(task.title)}</p>
+              ${task.note ? `<p class="mt-1.5 text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(task.note)}</p>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-rev="today" class="pressable h-12 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold cursor-pointer">أعملو اليوم</button>
+              <button type="button" data-rev="tomorrow" class="pressable h-12 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-sm font-semibold cursor-pointer">بكرة</button>
+              <button type="button" data-rev="done" class="pressable h-11 rounded-xl border border-[var(--border)] text-[var(--success)] text-xs font-semibold cursor-pointer">خلصتو خلاص</button>
+              <button type="button" data-rev="delete" class="pressable h-11 rounded-xl border border-[var(--border)] text-[var(--error)] text-xs font-semibold cursor-pointer">مسح</button>
+            </div>
+
+            <button type="button" data-rev="skip" class="w-full py-2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">خليه في الصندوق وهات البعدو</button>
+          </div>
+        `);
+
+        modalBody.querySelectorAll('[data-rev]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = btn.getAttribute('data-rev');
+            if (act === 'today') {
+              task.bucket = 'today';
+            } else if (act === 'tomorrow') {
+              task.bucket = 'tomorrow';
+            } else if (act === 'done') {
+              task.done = true;
+              task.doneAt = Date.now();
+            } else if (act === 'delete') {
+              state.tasks = state.tasks.filter(t => t.id !== task.id);
+            }
+            saveState();
+            state.reviewIndex++;
+            renderReviewStep();
+          });
+        });
+      }
+
+      // ---------- Settings / Backup / Share Menu ----------
+      function openMenuModal() {
+        const activeCount = state.tasks.filter(t => !t.done).length;
+        openModal('القائمة والنسخ الاحتياطي', `
+          <div class="space-y-2.5">
+            <button id="m-copy-today" type="button" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-right hover:bg-[var(--secondary)] transition cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[var(--foreground)]">نسخ مهام اليوم للواتساب</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">ترسلها لنفسك في واتساب أو لأي زول</div>
+              </div>
+              <span class="shrink-0 text-[var(--primary)]">${ICONS.copy}</span>
+            </button>
+
+            <button id="m-export" type="button" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-right hover:bg-[var(--secondary)] transition cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[var(--foreground)]">حفظ نسخة احتياطية (JSON)</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">عشان ما تضيع مهامك لو غيرت المتصفح أو الجهاز</div>
+              </div>
+              <span class="shrink-0 text-xs font-bold text-[var(--muted-foreground)] tabular-nums">${state.tasks.length}</span>
+            </button>
+
+            <label class="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-right hover:bg-[var(--secondary)] transition cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[var(--foreground)]">استرجاع نسخة احتياطية</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">ارفع ملف النسخة المحفوظ مسبقاً</div>
+              </div>
+              <input id="m-import" type="file" accept=".json,application/json" class="hidden" />
+              <span class="shrink-0 text-xs font-semibold text-[var(--primary)]">اختيار ملف</span>
+            </label>
+
+            <button id="m-guide" type="button" class="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-right hover:bg-[var(--secondary)] transition cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[var(--foreground)]">كيف أستفيد من السيستم يومياً؟</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">3 خطوات بسيطة تقضي على النسيان</div>
+              </div>
+              <span class="shrink-0 text-xs font-semibold text-[var(--muted-foreground)]">عرض</span>
+            </button>
+
+            <div class="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-xs text-[var(--muted-foreground)] px-1">
+              <span>إجمالي المهام النشطة: <strong class="text-[var(--foreground)] tabular-nums">${activeCount}</strong></span>
+              <span>محفوظ محلياً في جهازك</span>
+            </div>
+          </div>
+        `);
+
+        document.getElementById('m-copy-today').addEventListener('click', () => {
+          closeModal();
+          copyTodayList();
+        });
+
+        document.getElementById('m-export').addEventListener('click', () => {
+          const dataStr = JSON.stringify(state.tasks, null, 2);
+          try {
+            const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lamma-backup-${getTodayKey()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل ملف النسخة الاحتياطية ✓');
+          } catch (e) {
+            copyText(dataStr, 'اتنسخت النسخة الاحتياطية — احفظها في الملاحظات.');
+          }
+          closeModal();
+        });
+
+        document.getElementById('m-import').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!Array.isArray(parsed)) throw new Error('bad');
+              state.tasks = parsed.filter(t => t && typeof t.title === 'string').map(t => Object.assign({
+                id: uid(),
+                title: '',
+                note: '',
+                bucket: 'inbox',
+                source: 'self',
+                person: '',
+                priority: 'normal',
+                top3: false,
+                dueTime: '',
+                done: false,
+                createdAt: Date.now(),
+                doneAt: null,
+                isSample: false
+              }, t));
+              saveState();
+              closeModal();
+              render();
+              showToast(`تم استرجاع ${state.tasks.length} مهمة بنجاح ✓`);
+            } catch (err) {
+              showToast('الملف ده ما صالح — اتأكد إنو ملف نسخة من لَمّة.');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('m-guide').addEventListener('click', openGuideModal);
+      }
+
+      function openGuideModal() {
+        openModal('الطريقة البسيطة في 3 خطوات', `
+          <div class="space-y-3 text-xs leading-relaxed">
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-sm font-bold text-[var(--foreground)] mb-1">1. لمّ فوراً (في أقل من 10 ثواني)</div>
+              <p class="text-[var(--muted-foreground)]">أي زول وصاك بحاجة في واتساب، أو في مكالمة، أو وانت واقف في الشارع: افتح لَمّة واكتبها طوالي. لو ما متأكد متين تعملها، اختار "الصندوق". <strong class="text-[var(--foreground)]">أهم قاعدة: ما تثق في ذاكرتك.</strong></p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-sm font-bold text-[var(--foreground)] mb-1">2. الصباح: اختار أهم 3 حاجات</div>
+              <p class="text-[var(--muted-foreground)]">افتح تبويب اليوم، واضغط علامة النجمة على أهم 3 حاجات لو عملتها يومك يكون ناجح. عشان ما تتوه وسط الزحمة.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-sm font-bold text-[var(--foreground)] mb-1">3. المساء: دقيقتين مراجعة</div>
+              <p class="text-[var(--muted-foreground)]">قبل ما تنوم، اضغط زر "مراجعة" فوق. افرز الصندوق وارحل الباقي لبكرة، بكده ما في وصية بتسقط منك أبداً.</p>
+            </div>
+          </div>
+        `);
+      }
+
+      function copyTodayList() {
+        const list = sortTasks(state.tasks.filter(t => !t.done && t.bucket === 'today'));
+        if (list.length === 0) {
+          showToast('مافي مهام فاضلة اليوم للنسخ.');
+          return;
+        }
+        const lines = [`مهام اليوم (${formatArabicDate(new Date())}):`, ''];
+        list.forEach((t, i) => {
+          const mark = t.top3 ? '⭐ ' : (t.priority === 'urgent' ? '• [مهم] ' : '• ');
+          const who = t.person ? ` — (${t.person})` : '';
+          const time = t.dueTime ? ` [${formatTime12(t.dueTime)}]` : '';
+          lines.push(`${mark}${t.title}${who}${time}`);
+        });
+        copyText(lines.join('\n'), 'تم نسخ قائمة اليوم — الصقها في واتساب ✓');
+      }
+
+      function copyPersonList(personName) {
+        const list = state.tasks.filter(t => {
+          if (t.done) return false;
+          const p = (t.person && t.person.trim()) ? t.person.trim() : 'بدون اسم';
+          return p === personName;
+        });
+        if (list.length === 0) return;
+        const lines = personName === 'بدون اسم'
+          ? ['الوصايا المسجلة:']
+          : [`بخصوص الحاجات اللي اتكلمنا عنها (${personName}):`];
+        list.forEach(t => lines.push(`- ${t.title}`));
+        copyText(lines.join('\n'), 'تم النسخ — جاهز للرد ✓');
+      }
+
+      // ---------- Voice Dictation (Arabic) ----------
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const voiceBtn = document.getElementById('btn-voice');
+      const voiceStatus = document.getElementById('voice-status');
+      let recognition = null;
+      let isListening = false;
+
+      if (SpeechRec) {
+        voiceBtn.classList.remove('hidden');
+        voiceBtn.addEventListener('click', () => {
+          if (isListening && recognition) {
+            recognition.stop();
+            return;
+          }
+          try {
+            recognition = new SpeechRec();
+            recognition.lang = 'ar-SD';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+              isListening = true;
+              voiceStatus.classList.remove('hidden');
+            };
+            recognition.onresult = (e) => {
+              const transcript = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : '';
+              if (transcript) {
+                const input = document.getElementById('quick-title');
+                input.value = (input.value ? input.value + ' ' : '') + transcript.trim();
+                input.focus();
+              }
+            };
+            recognition.onerror = () => {
+              showToast('الإملاء الصوتي غير متاح هنا — اكتب طوالي.');
+            };
+            recognition.onend = () => {
+              isListening = false;
+              voiceStatus.classList.add('hidden');
+            };
+            recognition.start();
+          } catch (err) {
+            showToast('الإملاء الصوتي غير مدعوم في المتصفح ده.');
+          }
+        });
+      }
+
+      // ---------- Event Listeners ----------
+      // Quick Form Submit
+      document.getElementById('quick-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleEl = document.getElementById('quick-title');
+        const noteEl = document.getElementById('quick-note');
+        const personEl = document.getElementById('quick-person');
+        const timeEl = document.getElementById('quick-time');
+
+        const title = titleEl.value.trim();
+        if (!title) {
+          titleEl.focus();
+          return;
+        }
+
+        addTask({
+          title,
+          note: noteEl.value,
+          source: state.quickSource,
+          bucket: state.quickBucket,
+          person: personEl.value,
+          priority: state.quickUrgent ? 'urgent' : 'normal',
+          dueTime: timeEl.value
+        });
+
+        titleEl.value = '';
+        noteEl.value = '';
+        timeEl.value = '';
+        if (state.quickSource === 'self') personEl.value = '';
+        state.quickUrgent = false;
+        render();
+        titleEl.focus();
+      });
+
+      // Quick source chips
+      document.querySelectorAll('.qsource-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quickSource = btn.getAttribute('data-qsource');
+          const personRow = document.getElementById('q-person-row');
+          if (state.quickSource === 'whatsapp' || state.quickSource === 'person') {
+            personRow.classList.remove('hidden');
+          } else if (!document.getElementById('q-more-row').classList.contains('hidden')) {
+            personRow.classList.remove('hidden');
+          } else {
+            personRow.classList.add('hidden');
+          }
+          render();
+        });
+      });
+
+      // Quick bucket chips
+      document.querySelectorAll('.qbucket-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quickBucket = btn.getAttribute('data-qbucket');
+          render();
+        });
+      });
+
+      // Urgent chip
+      document.getElementById('q-urgent').addEventListener('click', () => {
+        state.quickUrgent = !state.quickUrgent;
+        render();
+      });
+
+      // More toggle
+      document.getElementById('q-more-toggle').addEventListener('click', (e) => {
+        const moreRow = document.getElementById('q-more-row');
+        const personRow = document.getElementById('q-person-row');
+        const isHidden = moreRow.classList.contains('hidden');
+        moreRow.classList.toggle('hidden', !isHidden);
+        if (isHidden) {
+          personRow.classList.remove('hidden');
+          e.currentTarget.textContent = '− إخفاء التفاصيل';
+        } else {
+          if (state.quickSource === 'self') personRow.classList.add('hidden');
+          e.currentTarget.textContent = '+ تفاصيل';
+        }
+      });
+
+      // Tab switching (desktop + mobile)
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.getAttribute('data-tab');
+          // Keep quick composer destination aligned naturally
+          if (state.tab === 'inbox') state.quickBucket = 'inbox';
+          else if (state.tab === 'today') state.quickBucket = 'today';
+          render();
+        });
+      });
+
+      // Header buttons
+      document.getElementById('btn-review').addEventListener('click', openReviewModal);
+      document.getElementById('btn-menu').addEventListener('click', openMenuModal);
+      document.getElementById('btn-guide').addEventListener('click', openGuideModal);
+
+      // Clear samples
+      document.getElementById('btn-clear-samples').addEventListener('click', () => {
+        state.tasks = state.tasks.filter(t => !t.isSample);
+        saveState();
+        render();
+        showToast('تم مسح الأمثلة — جاهز لمهامك الحقيقية!');
+      });
+
+      // Search toggle
+      const searchPanel = document.getElementById('search-panel');
+      const searchInput = document.getElementById('search-input');
+      const searchClear = document.getElementById('btn-search-clear');
+
+      document.getElementById('btn-search-toggle').addEventListener('click', () => {
+        const willOpen = searchPanel.classList.contains('hidden');
+        searchPanel.classList.toggle('hidden', !willOpen);
+        if (willOpen) {
+          searchInput.focus();
+        } else {
+          searchInput.value = '';
+          state.search = '';
+          searchClear.classList.add('hidden');
+          render();
+        }
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.search = searchInput.value;
+        searchClear.classList.toggle('hidden', !state.search.trim());
+        render();
+      });
+
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        searchClear.classList.add('hidden');
+        render();
+        searchInput.focus();
+      });
+
+      // Delegated clicks inside main view
+      document.getElementById('view-container').addEventListener('click', (e) => {
+        const pfilterBtn = e.target.closest('[data-pfilter]');
+        if (pfilterBtn) {
+          state.peopleFilter = pfilterBtn.getAttribute('data-pfilter');
+          render();
+          return;
+        }
+
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+
+        const action = actionEl.getAttribute('data-action');
+        const id = actionEl.getAttribute('data-id');
+
+        if (action === 'toggle-done') toggleDone(id);
+        else if (action === 'toggle-top3') toggleTop3(id);
+        else if (action === 'edit') openEditModal(id);
+        else if (action === 'delete') deleteTask(id);
+        else if (action === 'move-today') moveTaskBucket(id, 'today');
+        else if (action === 'move-tomorrow') moveTaskBucket(id, 'tomorrow');
+        else if (action === 'goto-inbox') { state.tab = 'inbox'; render(); }
+        else if (action === 'start-review') openReviewModal();
+        else if (action === 'copy-today') copyTodayList();
+        else if (action === 'copy-person') copyPersonList(actionEl.getAttribute('data-person'));
+        else if (action === 'toggle-tomorrow') { state.showTomorrow = !state.showTomorrow; render(); }
+        else if (action === 'clear-done') {
+          const prev = state.tasks.slice();
+          state.tasks = state.tasks.filter(t => !t.done);
+          saveState();
+          render();
+          showToast('تم مسح سجل المنجزات', 'تراجع', () => {
+            state.tasks = prev;
+            saveState();
+            render();
+          });
+        }
+      });
+
+      // Init
+      loadState();
+      render();
+
+      // Register Service Worker for offline PWA support
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

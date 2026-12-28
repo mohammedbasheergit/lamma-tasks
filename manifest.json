@@ -1,0 +1,21 @@
+{
+  "name": "لَمّة — مهامك ووصاياك اليومية",
+  "short_name": "لَمّة",
+  "description": "نظام يومي بسيط وسريع لتجميع المهام ووصايا الناس بدون نسيان",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
